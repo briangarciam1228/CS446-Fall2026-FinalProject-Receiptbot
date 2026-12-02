@@ -8,8 +8,8 @@ ReceiptBot is a command-line, event-driven receipt bookkeeping and grocery resto
 - `receiptbot.py`: application, deployment, OCR corrections, reports, reminders and teardown (corrected SNS missing-resource handling).
 - `benchmark_receiptbot.py`: five-image benchmark, one versus four concurrent client workers, three paired runs.
 - `requirements.txt`: local Python dependencies.
-- `results/`: actual December 2, 2026 benchmark CSVs and all three plots.
-- `monthly_reports/`: five actual expense exports; AWS account number redacted from S3 URIs only.
+- `benchmark_raw.csv`, `benchmark_summary.csv`, `batch_seconds.png`, `p50.png`, `p95.png`: actual December 2, 2026 benchmark data and plots in the repository root.
+- `receiptbot-report-YYYY-MM.csv`: five actual expense exports in the repository root; review for sensitive information before sharing.
 - `test_receipts/`: add five non-sensitive JPEG/PNG receipt images locally. Images are intentionally ignored by Git; do not publish private receipts.
 
 ## Setup and functional demo
@@ -49,7 +49,7 @@ python receiptbot.py --name receiptbot-bench deploy --budget-confirmed
 python benchmark_receiptbot.py test_receipts --name receiptbot-bench --confirm-cost
 ```
 
-This attempts 30 uploads/OCR operations. Check AWS prices and quotas first. New benchmark outputs are written to the current directory, leaving the archived `results/` files unchanged. Do not benchmark in the bookkeeping stack because repeated images inflate expenses.
+This attempts 30 uploads/OCR operations. Check AWS prices and quotas first. New benchmark outputs are written to the current directory and may overwrite the submitted results. Back up the original CSVs and plots before running another experiment. Do not benchmark in the bookkeeping stack because repeated images inflate expenses.
 
 ## Actual results — December 2, 2026
 
@@ -64,17 +64,18 @@ The hypothesis was supported: median batch time fell by 58.40% (2.40x speedup), 
 
 ## Cleanup and cost control
 
-Save evidence before deletion. The optional SNS topic may not exist; the corrected Python file recognizes the AWS `ResourceNotFound` error in both reminder handlers while retaining ownership checks. The original stack teardown was confirmed successful. Benchmark stack deletion was not yet confirmed when this package was prepared.
+Save evidence before deletion. The optional SNS topic may not exist; the corrected Python file recognizes the AWS `ResourceNotFound` error in both reminder handlers while retaining ownership checks. Both the original and benchmark stack teardowns were verified on December 2, 2026. Their S3 buckets, DynamoDB tables, Lambda functions and IAM roles were absent; weekly reminder rules were inactive. The existing $5 Lab 3 budget and three visible alerts remained intact. No redeployment is needed to view the results.
 
 ```powershell
 python receiptbot.py --name receiptbot-bench teardown --yes-delete-everything
+python receiptbot.py teardown --yes-delete-everything
 python receiptbot.py --name receiptbot-bench status
 python receiptbot.py status
 python receiptbot.py budget-check
 ```
 
-If the original stack is still present after a future demo, use `python receiptbot.py teardown --yes-delete-everything`. Teardown permanently deletes project data. Verify both stacks and inspect CloudWatch, SNS and EventBridge for leftovers. Existing AWS Budgets remain untouched. Actual billing may lag; review AWS Billing. At an illustrative $0.01 per OCR page, 35 demonstration and benchmark attempts would cost $0.35 for OCR alone, excluding retries and other charges.
+The commands above are for a future demo, not a request to recreate resources. If the original stack is still present after a future demo, use `python receiptbot.py teardown --yes-delete-everything`. Teardown permanently deletes project data. Verify both stacks and inspect CloudWatch, SNS and EventBridge for leftovers. Existing AWS Budgets remain untouched. Actual billing may lag; review AWS Billing. At an illustrative $0.01 per OCR page, 35 demonstration and benchmark attempts would cost $0.35 for OCR alone, excluding retries and other charges.
 
 ## Submission and privacy
 
-Publish the source, README and appropriate anonymized evidence to your GitHub repository. Review the expense exports and image filenames before making them public; keep any sensitive records private. The monthly CSV S3 account identifiers were redacted in this archive; original local exports are unchanged. Do not commit AWS credentials, private receipts or the obsolete backup script. Add your actual repository URL and final teardown evidence to the final report. This archive has not been published to GitHub.
+Public project repository: [https://github.com/briangarciam1228/CS446-Fall2026-FinalProject-Receiptbot](https://github.com/briangarciam1228/CS446-Fall2026-FinalProject-Receiptbot). Review the expense exports and image filenames before making them public; keep any sensitive records private. The monthly CSV S3 account identifiers were redacted in this archive; original local exports are unchanged. Do not commit AWS credentials, private receipts or the obsolete backup script. The final project report includes the public repository link and verified teardown results. Actual AWS charges have not been verified. Git ignore rules do not remove already committed files or prevent manual web uploads.

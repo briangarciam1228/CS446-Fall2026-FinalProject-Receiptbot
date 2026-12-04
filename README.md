@@ -75,7 +75,3 @@ python receiptbot.py budget-check
 ```
 
 The commands above are for a future demo, not a request to recreate resources. If the original stack is still present after a future demo, use `python receiptbot.py teardown --yes-delete-everything`. Teardown permanently deletes project data. Verify both stacks and inspect CloudWatch, SNS and EventBridge for leftovers. Existing AWS Budgets remain untouched. Actual billing may lag; review AWS Billing. At an illustrative $0.01 per OCR page, 35 demonstration and benchmark attempts would cost $0.35 for OCR alone, excluding retries and other charges.
-
-## Submission and privacy
-
-Public project repository: [https://github.com/briangarciam1228/CS446-Fall2026-FinalProject-Receiptbot](https://github.com/briangarciam1228/CS446-Fall2026-FinalProject-Receiptbot). Review the expense exports and image filenames before making them public; keep any sensitive records private. The monthly CSV S3 account identifiers were redacted in this archive; original local exports are unchanged. Do not commit AWS credentials, private receipts or the obsolete backup script. The final project report includes the public repository link and verified teardown results. Actual AWS charges have not been verified. Git ignore rules do not remove already committed files or prevent manual web uploads.
